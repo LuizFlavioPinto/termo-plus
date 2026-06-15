@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Termo+ Temático: jogo de adivinhação de palavras com temas personalizados." />
+  <title>Termo+ Temático</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Jogo de palavras</p>
+        <h1>Termo<span>+</span> Temático</h1>
+      </div>
+      <button id="themeToggle" class="icon-button" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+        🌙
+      </button>
+    </header>
+
+    <main>
+      <section id="homeScreen" class="screen active">
+        <div class="hero-card">
+          <div class="hero-content">
+            <p class="badge">HTML • CSS • JavaScript • PWA • 20+ temas</p>
+            <h2>Adivinhe a palavra de acordo com o tema escolhido.</h2>
+            <p>
+              Escolha um dos mais de 20 temas, selecione o tamanho da palavra ou use a opção de tema aleatório.
+              O jogo funciona no navegador e pode ser instalado no celular.
+            </p>
+          </div>
+        </div>
+
+        <form id="startForm" class="panel form-grid">
+          <label>
+            Tema
+            <select id="themeSelect" required></select>
+          </label>
+
+          <label>
+            Tamanho da palavra
+            <select id="lengthSelect" required></select>
+          </label>
+
+          <label>
+            Tentativas
+            <select id="attemptsSelect" required>
+              <option value="4">4 tentativas</option>
+              <option value="5">5 tentativas</option>
+              <option value="6" selected>6 tentativas</option>
+              <option value="7">7 tentativas</option>
+              <option value="8">8 tentativas</option>
+              <option value="9">9 tentativas</option>
+              <option value="10">10 tentativas</option>
+            </select>
+          </label>
+
+          <div class="button-row full">
+            <button type="submit" class="primary-button">Começar jogo</button>
+            <button type="button" id="howToPlayBtn" class="secondary-button">Como jogar</button>
+          </div>
+        </form>
+
+        <section class="stats-grid" aria-label="Estatísticas do jogador">
+          <article class="stat-card">
+            <strong id="playedStat">0</strong>
+            <span>partidas</span>
+          </article>
+          <article class="stat-card">
+            <strong id="winsStat">0</strong>
+            <span>vitórias</span>
+          </article>
+          <article class="stat-card">
+            <strong id="streakStat">0</strong>
+            <span>sequência</span>
+          </article>
+          <article class="stat-card">
+            <strong id="bestStreakStat">0</strong>
+            <span>melhor seq.</span>
+          </article>
+        </section>
+      </section>
+
+      <section id="gameScreen" class="screen">
+        <div class="game-header panel">
+          <div>
+            <p class="eyebrow">Tema escolhido</p>
+            <h2 id="currentTheme">Tema</h2>
+          </div>
+          <div class="game-actions">
+            <button id="hintBtn" class="secondary-button small-button" type="button">Dica</button>
+            <button id="giveUpBtn" class="danger-button small-button" type="button">Desistir</button>
+          </div>
+        </div>
+
+        <p id="message" class="message" role="status" aria-live="polite">Digite uma palavra para começar.</p>
+
+        <div id="board" class="board" aria-label="Grade do jogo"></div>
+
+        <form id="guessForm" class="guess-form">
+          <input
+            id="guessInput"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-label="Digite sua tentativa"
+            placeholder="Sua tentativa"
+            required
+          />
+          <button type="submit" class="primary-button">Enviar</button>
+        </form>
+
+        <div id="keyboard" class="keyboard" aria-label="Teclado virtual"></div>
+
+        <div class="button-row centered">
+          <button id="newGameBtn" class="secondary-button" type="button">Nova partida</button>
+          <button id="homeBtn" class="secondary-button" type="button">Voltar ao início</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="howToPlayDialog" class="modal">
+    <div class="modal-header">
+      <h2>Como jogar</h2>
+      <button id="closeHowToPlay" class="icon-button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="rules-list">
+      <p>Você precisa descobrir a palavra secreta relacionada ao tema escolhido. Também é possível selecionar “Todos os temas” para o sistema sortear um tema automaticamente.</p>
+      <p><span class="sample correct">A</span> Verde: letra certa no lugar certo.</p>
+      <p><span class="sample present">A</span> Amarelo: letra existe, mas está em outra posição.</p>
+      <p><span class="sample absent">A</span> Cinza: letra não existe na palavra.</p>
+      <p>As palavras não usam acentos, espaços ou caracteres especiais.</p>
+    </div>
+  </dialog>
+
+  <dialog id="resultDialog" class="modal result-modal">
+    <div class="modal-header">
+      <h2 id="resultTitle">Resultado</h2>
+      <button id="closeResult" class="icon-button" aria-label="Fechar">✕</button>
+    </div>
+    <p id="resultText"></p>
+    <div class="button-row">
+      <button id="playAgainBtn" class="primary-button" type="button">Jogar novamente</button>
+      <button id="resultHomeBtn" class="secondary-button" type="button">Início</button>
+    </div>
+  </dialog>
+
+  <button id="installBtn" class="install-button hidden" type="button">Instalar app</button>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
